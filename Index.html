@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All Social Media Hub</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #2b90ff, #742fed, #ff6a00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      perspective: 1000px;
+    }
+
+    .container {
+      width: 360px;
+      height: 500px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s ease;
+    }
+
+    .container.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .screen {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: #fff;
+      border-radius: 14px;
+      padding: 32px 24px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .back {
+      transform: rotateY(180deg);
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #222;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 1rem;
+      color: #444;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .input-field {
+      width: 100%;
+      margin-bottom: 16px;
+    }
+
+    .input-field input {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .input-field input:focus {
+      border-color: #2b90ff;
+    }
+
+    .glow-btn {
+      display: block;
+      margin: 20px auto 0;
+      padding: 14px 40px;
+      font-size: 18px;
+      color: #fff;
+      background: #111;
+      border-radius: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      width: 100%;
+      max-width: 400px;
+      transition: 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glow-btn::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(120deg, #2b90ff, #7b2eff, #ff6a00, #2b90ff);
+      background-size: 300%;
+      animation: rotate 5s linear infinite;
+      filter: blur(15px);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: -1;
+    }
+
+    .glow-btn:hover::before {
+      opacity: 1;
+    }
+
+    .glow-btn:hover {
+      background: linear-gradient(135deg, #2b90ff, #7b2eff, #00eeff);
+      box-shadow: 0 0 15px #2b90ff, 0 0 30px #7b2eff, 0 0 45px #00f2ff;
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .switch {
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .switch a {
+      color: #2b90ff;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .hub-screen {
+      width: 100%;
+      max-width: 500px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 32px 24px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hub-screen.active {
+      display: flex;
+    }
+
+    .grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      width: 100%;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.2s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+    }
+
+    .card img {
+      width: 50px;
+      height: 50px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+    }
+
+    .card span {
+      font-weight: 600;
+      font-size: 1rem;
+      color: #111;
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="card-container">
+    <!-- Login -->
+    <div class="screen front" id="login-screen">
+      <h1>Welcome Back</h1>
+      <p>Login to access your social hub.</p>
+      <form onsubmit="login(event)" style="width: 100%; max-width: 300px;">
+        <div class="input-field">
+          <input type="text" id="username" placeholder="Username" required />
+        </div>
+        <div class="input-field">
+          <input type="password" id="password" placeholder="Password" required />
+        </div>
+        <button class="glow-btn" type="submit">Login</button>
+      </form>
+      <div class="switch">Don't have an account? <a onclick="flipCard()">Sign Up</a></div>
+    </div>
+
+    <!-- Signup -->
+    <div class="screen back" id="signup-screen">
+      <h1>Create Account</h1>
+      <p>Get started with your all-in-one social experience.</p>
+      <form onsubmit="signup(event)" style="width: 100%; max-width: 300px;">
+        <div class="input-field">
+          <input type="text" id="newUsername" placeholder="Username" required />
+        </div>
+        <div class="input-field">
+          <input type="password" id="newPassword" placeholder="Password" required />
+        </div>
+        <div class="input-field">
+          <input type="password" id="confirmPassword" placeholder="Confirm Password" required />
+        </div>
+        <button class="glow-btn" type="submit">Sign Up</button>
+      </form>
+      <div class="switch">Already have an account? <a onclick="flipCard()">Login</a></div>
+    </div>
+  </div>
+
+  <!-- Hub -->
+  <div id="hub-screen" class="hub-screen">
+    <h1>All Social Media Hub</h1>
+    <p>One site, all your apps.</p>
+    <div class="grid">
+      <div class="card" onclick="openLink('https://www.youtube.com')">
+        <img src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png" alt="YouTube">
+        <span>YouTube</span>
+      </div>
+      <div class="card" onclick="openLink('https://www.tiktok.com')">
+        <img src="https://cdn-icons-png.flaticon.com/512/3046/3046120.png" alt="TikTok">
+        <span>TikTok</span>
+      </div>
+      <div class="card" onclick="openLink('https://www.facebook.com')">
+        <img src="https://cdn-icons-png.flaticon.com/512/1384/1384053.png" alt="Facebook">
+        <span>Facebook</span>
+      </div>
+      <div class="card" onclick="openLink('https://www.instagram.com')">
+        <img src="https://cdn-icons-png.flaticon.com/512/1384/1384063.png" alt="Instagram">
+        <span>Instagram</span>
+      </div>
+      <div class="card" onclick="openLink('https://www.snapchat.com')">
+        <img src="https://cdn-icons-png.flaticon.com/128/15713/15713438.png" alt="Snapchat">
+        <span>Snapchat</span>
+      </div>
+      <div class="card" onclick="openLink('https://www.twitter.com')">
+        <img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter">
+        <span>Twitter</span>
+      </div>
+    </div>
+    <button class="glow-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    const correctPassword = "admin123";
+
+    function flipCard() {
+      document.getElementById('card-container').classList.toggle('flipped');
+    }
+
+    function login(event) {
+      event.preventDefault();
+      const password = document.getElementById('password').value.trim();
+      if (password === correctPassword) {
+        showHub();
+      } else {
+        alert("Incorrect password. Try again!");
+      }
+    }
+
+    function signup(event) {
+      event.preventDefault();
+      const username = document.getElementById('newUsername').value.trim();
+      const password = document.getElementById('newPassword').value.trim();
+      const confirm = document.getElementById('confirmPassword').value.trim();
+
+      if (password !== confirm) {
+        alert("Passwords do not match. Please try again.");
+        return;
+      }
+
+      if (username && password) {
+        alert("Account created successfully! Welcome, " + username + "!");
+        showHub();
+      }
+    }
+
+    function showHub() {
+      document.querySelector('.container').style.display = 'none';
+      document.getElementById('hub-screen').classList.add('active');
+    }
+
+    function logout() {
+      document.getElementById('hub-screen').classList.remove('active');
+      document.querySelector('.container').style.display = 'flex';
+      document.getElementById('card-container').classList.remove('flipped');
+      document.querySelectorAll('input').forEach(i => i.value = '');
+      alert("You have logged out successfully.");
+    }
+
+    function openLink(url) {
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>
